@@ -1,0 +1,36 @@
+package singleresponsibility;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+public class StudentCsvExporter {
+
+    public void export(List<Student> students, String fileName) {
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("Id;Fullname;Grades\n");
+
+        for (Student student : students) {
+            sb.append(student.getId()).append(";")
+                    .append(student.getFullname()).append(";")
+                    .append(
+                            student.getGrades()
+                                    .stream()
+                                    .map(String::valueOf)
+                                    .reduce((a, b) -> a + "|" + b)
+                                    .orElse(""))
+                    .append("\n");
+        }
+
+        try {
+            Files.write(
+                    Path.of(fileName),
+                    sb.toString().getBytes(StandardCharsets.UTF_16));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+}
